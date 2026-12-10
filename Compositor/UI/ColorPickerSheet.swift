@@ -159,7 +159,7 @@ struct ColorPickerSheet: View {
                 .focused($focusedChannel, equals: channel)
                 .onSubmit { finish(true) }
                 .arrowSteps(value: { Double(channelValue.wrappedValue) }, change: { state.setChannel(channel, to: Int($0.rounded())) })
-                .accessibilityLabel(accessibilityLabel)
+                .accessibilityLabel(String(localized: String.LocalizationValue(accessibilityLabel)))
         }
     }
 }
@@ -193,6 +193,7 @@ extension PaletteColor {
 /// One for the app, not one per view showing the palette: the tool rail can rebuild its palette (switching between one
 /// column and two), and a picker opened by the old one would then be left open with nothing to close it, its OK and
 /// Cancel doing nothing visible.
+@MainActor
 final class ColorPickerPanelController: NSObject {
     static let shared = ColorPickerPanelController()
 

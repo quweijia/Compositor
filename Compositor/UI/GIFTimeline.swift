@@ -71,14 +71,14 @@ struct GIFTimeline: View {
             .accessibilityLabel(isPlaying ? "Pause" : "Play")
 
             Menu { delayMenu } label: {
-                Text(timing.mode == .uniform ? "\(Int(delay.rounded())) ms" : originalDelays())
+                Text(timing.mode == .uniform ? String(localized: "\(Int(delay.rounded())) ms") : originalDelays())
                     .monospacedDigit()
             }
             .menuStyle(.button).buttonStyle(.bordered).menuIndicator(.hidden).fixedSize()
             .disabled(!canEditTiming)
             .help("How long each frame shows")
             .accessibilityLabel("Frame delay")
-            .accessibilityValue(timing.mode == .uniform ? "\(Int(delay.rounded())) ms" : originalDelays())
+            .accessibilityValue(timing.mode == .uniform ? String(localized: "\(Int(delay.rounded())) ms") : originalDelays())
 
             AppSlider(value: Binding(get: { Double(frameNumber) }, set: { value in
                 let position = Int(value) - 1
@@ -160,7 +160,7 @@ struct GIFTimeline: View {
     private func originalDelays() -> String {
         let delays = frames.map { Int(((timing.frameDelays[$0.index] ?? $0.duration) * 1000).rounded()) }
         guard let shortest = delays.min(), let longest = delays.max() else { return "" }
-        return (shortest == longest ? "\(shortest)" : "\(shortest)–\(longest)") + " ms"
+        return (shortest == longest ? "\(shortest)" : "\(shortest)–\(longest)") + String(localized: " ms")
     }
 
     private func fps(_ milliseconds: Int) -> String {

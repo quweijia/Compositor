@@ -6,10 +6,12 @@ public enum TrimBasedOn: String, CaseIterable, Identifiable, Sendable {
     case topLeftPixelColor = "Top Left Pixel Color"
     case bottomRightPixelColor = "Bottom Right Pixel Color"
 
+    /// The name shown in menus and panels, localized.
+    public var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
     public var id: String { rawValue }
 }
 
-nonisolated public struct TrimOptions: Sendable, Equatable {
+public struct TrimOptions: Sendable, Equatable {
     public var basedOn: TrimBasedOn
     public var top: Bool
     public var bottom: Bool
@@ -52,7 +54,7 @@ public enum TrimError: LocalizedError, Sendable {
     }
 }
 
-nonisolated public enum ImageTrim {
+public enum ImageTrim {
     /// Calculates the crop rectangle in document/image coordinates to trim according to the specified options.
     /// Returns nil if no non-trimmed content remains (e.g. fully transparent or single solid color).
     public static func calculateTrimRect(in image: CGImage, options: TrimOptions) -> CGRect? {

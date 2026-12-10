@@ -4,6 +4,8 @@ import SwiftUI
 struct CompositorSettingsView: View {
     private enum Page: String, CaseIterable {
         case general = "General", shortcuts = "Shortcuts", updates = "Updates"
+        /// The name shown in menus and panels, localized.
+        var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
 
         var symbol: String {
             switch self {
@@ -26,7 +28,7 @@ struct CompositorSettingsView: View {
                     } label: {
                         VStack(spacing: 4) {
                             Image(systemName: tab.symbol).font(.system(size: 20)).frame(height: 24)
-                            Text(tab.rawValue)
+                            Text(tab.displayName)
                         }
                         .frame(width: 78, height: 52)
                         .foregroundStyle(page == tab ? .primary : .secondary)
@@ -35,7 +37,7 @@ struct CompositorSettingsView: View {
                         .contentShape(.rect(cornerRadius: 8))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(tab.rawValue)
+                    .accessibilityLabel(tab.displayName)
                     .accessibilityAddTraits(page == tab ? .isSelected : [])
                 }
             }
@@ -81,7 +83,7 @@ struct SettingsWindowMarker: NSViewRepresentable {
 private struct GeneralSettings: View {
     @AppStorage(CompositorAppearance.defaultsKey) private var appearance = CompositorAppearance.dark
     @AppStorage(MCPAccess.defaultsKey) private var access = MCPAccess.undecided
-    private let mcpDescription = "Lets AI apps view and edit your open projects."
+    private var mcpDescription: String { String(localized: "Lets AI apps view and edit your open projects.") }
 
     var body: some View {
         ScrollView {
@@ -94,7 +96,7 @@ private struct GeneralSettings: View {
                         CompositorSegmentedPicker("Appearance", selection: Binding(get: { appearance }, set: { option in
                             appearance = option
                             option.apply()
-                        }), options: CompositorAppearance.allCases) { Text($0.rawValue) }
+                        }), options: CompositorAppearance.allCases) { Text($0.displayName) }
                         .fixedSize()
                     }
                 }
@@ -191,7 +193,7 @@ private struct UpdateSettings: View {
 
     private func detail(_ label: String, value: String) -> some View {
         HStack(spacing: 8) {
-            Text(label).foregroundStyle(.secondary)
+            Text(String(localized: String.LocalizationValue(label))).foregroundStyle(.secondary)
             Text(value)
         }
     }
@@ -201,6 +203,8 @@ private struct UpdateSettings: View {
 /// a line pasted into Terminal, which the sandboxed app can't run itself.
 private enum MCPClient: String, CaseIterable {
     case chatGPT = "ChatGPT", claude = "Claude", claudeCode = "Claude Code"
+    /// The name shown in menus and panels, localized.
+    var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
 }
 
 private struct MCPClientRow: View {
@@ -217,23 +221,25 @@ private struct MCPClientRow: View {
     private var note: String {
         if !allowed {
             switch client {
-            case .chatGPT: return "Adds Compositor to ChatGPT."
-            case .claude: return "Adds Compositor to Claude as an extension."
-            case .claudeCode: return "Paste into Terminal."
+            case .chatGPT: return String(localized: "Adds Compositor to ChatGPT.")
+            case .claude: return String(localized: "Adds Compositor to Claude as an extension.")
+            case .claudeCode: return String(localized: "Paste into Terminal.")
             }
         }
         switch client {
         case .chatGPT:
-            if MCPConnect.installed(MCPConnect.chatGPTBundleIDs) == nil { return "ChatGPT isn't on this Mac." }
-            if !connect.chatGPTConnected { return "Adds Compositor to ChatGPT." }
-            return connect.chatGPTNeedsRestart ? "Connected. Restart ChatGPT to start using it." : "Connected. Ask ChatGPT in a new chat."
+            if MCPConnect.installed(MCPConnect.chatGPTBundleIDs) == nil { return String(localized: "ChatGPT isn't on this Mac.") }
+            if !connect.chatGPTConnected { return String(localized: "Adds Compositor to ChatGPT.") }
+            return connect.chatGPTNeedsRestart ? String(localized: "Connected. Restart ChatGPT to start using it.")
+                : String(localized: "Connected. Ask ChatGPT in a new chat.")
         case .claude:
-            if MCPConnect.installed([MCPConnect.claudeBundleID]) == nil { return "Claude isn't on this Mac." }
-            if connect.claudeConnected { return "Connected. Ask Claude in a new chat." }
-            if connect.claudeInstalled { return "Disconnected. To remove it from Claude too, use Claude's Settings › Plugins." }
-            return connect.claudeWaiting ? "Click Install in Claude to finish." : "Adds Compositor to Claude as an extension."
+            if MCPConnect.installed([MCPConnect.claudeBundleID]) == nil { return String(localized: "Claude isn't on this Mac.") }
+            if connect.claudeConnected { return String(localized: "Connected. Ask Claude in a new chat.") }
+            if connect.claudeInstalled { return String(localized: "Disconnected. To remove it from Claude too, use Claude's Settings › Plugins.") }
+            return connect.claudeWaiting ? String(localized: "Click Install in Claude to finish.")
+                : String(localized: "Adds Compositor to Claude as an extension.")
         case .claudeCode:
-            return "Paste into Terminal."
+            return String(localized: "Paste into Terminal.")
         }
     }
 
@@ -241,7 +247,7 @@ private struct MCPClientRow: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
-                    Text(client.rawValue).font(SettingsText.name)
+                    Text(client.displayName).font(SettingsText.name)
                     if allowed, client == .chatGPT ? connect.chatGPTConnected : client == .claude && connect.claudeConnected {
                         Circle().fill(.green).frame(width: 6, height: 6).accessibilityLabel("Connected")
                     }

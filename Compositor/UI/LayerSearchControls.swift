@@ -151,7 +151,7 @@ struct LayersHeader: View {
                 get: { session.layerTypeFilter.isEmpty },
                 set: { on in if on { session.clearLayerTypeFilter() } }
             ))
-            .labelReservedIconWidth(16)
+            .labelIconWidth(16)
             .accessibilityIdentifier("layerFilterAll")
             Divider()
             ForEach(LayerType.allCases.filter { $0 != .selected }, id: \.self) { typeToggle($0) }
@@ -166,9 +166,26 @@ struct LayersHeader: View {
             get: { session.layerTypeFilter.contains(kind) },
             set: { on in if on { session.layerTypeFilter.insert(kind) } else { session.layerTypeFilter.remove(kind) } }
         ))
-        .labelReservedIconWidth(16)
+        .labelIconWidth(16)
         .accessibilityLabel(kind.filterLabel)
         .accessibilityIdentifier(kind.accessibilityID)
+    }
+}
+
+/// Cross-version shim: `labelReservedIconWidth` only exists on macOS 26; on older systems the toggle
+/// simply lays its label out without a reserved icon gutter.
+extension View {
+    @ViewBuilder
+    func labelIconWidth(_ width: CGFloat) -> some View {
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+            self.labelReservedIconWidth(width)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
     }
 }
 
@@ -204,7 +221,7 @@ private struct PlainSearchText: NSViewRepresentable {
         field.drawsBackground = false
         field.focusRingType = .none
         field.font = .systemFont(ofSize: NSFont.systemFontSize)
-        field.placeholderString = "Search Layers"
+        field.placeholderString = String(localized: "Search Layers")
         field.cell?.usesSingleLineMode = true
         field.cell?.isScrollable = true
         field.delegate = context.coordinator

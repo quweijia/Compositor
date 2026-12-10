@@ -2,7 +2,7 @@ import AppKit
 import CoreText
 
 /// Filter › Dither's looks, grouped as the panel's menu lists them. The order matches `DitherPixels.h`.
-nonisolated enum DitherStyle: String, CaseIterable, Sendable {
+enum DitherStyle: String, CaseIterable, Sendable {
     case atkinson = "Atkinson (Classic Mac)"
     case floydSteinberg = "Floyd–Steinberg"
     case bayer2 = "Bayer 2 × 2"
@@ -30,22 +30,28 @@ nonisolated enum DitherStyle: String, CaseIterable, Sendable {
     var drawsMarks: Bool { !hasTones }
     /// ASCII's characters are drawn at full resolution, not in chunky pixels.
     var usesPixelSize: Bool { self != .ascii }
+    /// The name shown in menus and panels, localized.
+    var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
 }
 
 /// How a chunky pixel is drawn: a solid square, or a round dot with the dark color showing around it, like the lit
 /// pixels of a dot-matrix or LED screen.
-nonisolated enum DitherPixelShape: String, CaseIterable, Sendable {
+enum DitherPixelShape: String, CaseIterable, Sendable {
     case square = "Square"
     case dot = "Dot"
+    /// The name shown in menus and panels, localized.
+    var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
 }
 
-nonisolated enum DitherColors: String, CaseIterable, Sendable {
+enum DitherColors: String, CaseIterable, Sendable {
     case blackWhite = "Black & White"
     case twoColors = "Two Colors"
     case original = "Original"
+    /// The name shown in menus and panels, localized.
+    var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
 }
 
-nonisolated struct DitherSettings: Equatable, Sendable {
+struct DitherSettings: Equatable, Sendable {
     static let pixelSizeRange: ClosedRange<Double> = 1...32
     static let cellSizeRange: ClosedRange<Double> = 4...64
     static let textSizeRange: ClosedRange<Double> = 6...64

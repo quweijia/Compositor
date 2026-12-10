@@ -103,7 +103,19 @@ struct SliderTrackView: View {
         let shape = RoundedRectangle(cornerRadius: SliderGeometry.knobSize.width / 2, style: .continuous)
         return Group {
             if grab != nil {
-                shape.fill(.clear).glassEffect(.clear, in: shape)
+                #if compiler(>=6.2)
+                if #available(macOS 26.0, *) {
+                    shape.fill(.clear).glassEffect(.clear, in: shape)
+                } else {
+                    // Pre-macOS 26: no Liquid Glass, so a translucent knob with a soft edge stands in for it.
+                    shape.fill(Color(white: 0.92).opacity(0.85))
+                        .shadow(color: .black.opacity(0.2), radius: 1.5, y: 0.5)
+                }
+                #else
+                // Swift 6.0 (Xcode 16, macOS 15 SDK) has no glassEffect; the translucent knob stands in.
+                shape.fill(Color(white: 0.92).opacity(0.85))
+                    .shadow(color: .black.opacity(0.2), radius: 1.5, y: 0.5)
+                #endif
             } else {
                 shape.fill(Color(white: 0.92))
                     .shadow(color: .black.opacity(0.35), radius: 1, y: 0.5)

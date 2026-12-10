@@ -1,6 +1,7 @@
 import AppKit
 
 /// One thing the command palette can run: a menu command or a tool.
+@MainActor
 struct CommandPaletteEntry: Identifiable {
     /// Unique among the entries: the title, with its position added when an earlier entry has the same title (the
     /// View menu has two items called "Snap").
@@ -101,6 +102,7 @@ enum CommandPaletteSearch {
 /// The menu bar as palette entries: every item that does something, with its path ("Layer › Rename Layer…"), its
 /// key and whether it's enabled now. Read afresh each time the palette opens, so titles that change with state
 /// ("Undo Brush Stroke") are current.
+@MainActor
 enum CommandPaletteMenu {
     /// `skipping` holds titles left out: top-level menus (Window, Help) and single items (the palette's own).
     /// The app menu, the first in the bar, is always left out.
@@ -176,10 +178,10 @@ extension CommandPaletteEntry {
         let canAdd = session.canEditMask && session.activeLayer?.mask == nil
         let selected = session.selection != nil
         return [
-            CommandPaletteEntry(id: selected ? "Layer › Add Layer Mask from Selection" : "Layer › Add Layer Mask",
+            CommandPaletteEntry(id: selected ? String(localized: "Layer › Add Layer Mask from Selection") : String(localized: "Layer › Add Layer Mask"),
                                 shortcut: nil, isEnabled: canAdd,
                                 perform: { [weak session] in session?.addMask(revealing: true) }),
-            CommandPaletteEntry(id: selected ? "Layer › Add Layer Mask Hiding Selection" : "Layer › Add Layer Mask (Hide All)",
+            CommandPaletteEntry(id: selected ? String(localized: "Layer › Add Layer Mask Hiding Selection") : String(localized: "Layer › Add Layer Mask (Hide All)"),
                                 shortcut: nil, isEnabled: canAdd,
                                 perform: { [weak session] in session?.addMask(revealing: false) }),
         ]
@@ -189,34 +191,34 @@ extension CommandPaletteEntry {
     /// the Smear tool, Polygonal Lasso a mode of the Lasso, and neither is in a menu. The tool's key shows where a
     /// command's shortcut would.
     static func tools(for session: EditorSession) -> [CommandPaletteEntry] {
-        typealias Setup = (EditorSession) -> Void
+        typealias Setup = @MainActor (EditorSession) -> Void
         let tools: [(String, String, NavigationTool, Setup?)] = [
-            ("Move / Transform", "V", .move, nil),
-            ("Rectangular Marquee", "M", .marquee, { $0.marqueeKind = .rectangle }),
-            ("Elliptical Marquee", "M", .marquee, { $0.marqueeKind = .ellipse }),
-            ("Lasso", "L", .lasso, { $0.lassoKind = .freehand }),
-            ("Polygonal Lasso", "L", .lasso, { $0.lassoKind = .polygonal }),
-            ("Magic Wand", "W", .wand, { $0.wandMode = .wand }),
-            ("Object Selection", "W", .wand, { $0.wandMode = .object }),
-            ("Crop", "C", .crop, nil),
-            ("Brush", "B", .brush, { $0.brushMode = .paint }),
-            ("Eraser", "E", .brush, { $0.brushMode = .erase }),
-            ("Spot Healing Brush", "J", .spotHealing, nil),
-            ("Clone Stamp", "S", .cloneStamp, nil),
-            ("Liquify", "R", .blur, { $0.blurMode = .liquify }),
-            ("Blur", "R", .blur, { $0.blurMode = .blur }),
-            ("Smudge", "R", .blur, { $0.blurMode = .smudge }),
-            ("Gradient", "G", .gradient, nil),
-            ("Rectangle", "U", .shape, { $0.shapeKind = .rectangle }),
-            ("Ellipse", "U", .shape, { $0.shapeKind = .ellipse }),
-            ("Line", "U", .shape, { $0.shapeKind = .line }),
-            ("Type", "T", .type, nil),
-            ("Eyedropper", "I", .eyedropper, nil),
-            ("Hand", "H", .hand, nil),
-            ("Zoom", "Z", .zoom, nil),
+            (String(localized: "Move / Transform"), "V", .move, nil),
+            (String(localized: "Rectangular Marquee"), "M", .marquee, { $0.marqueeKind = .rectangle }),
+            (String(localized: "Elliptical Marquee"), "M", .marquee, { $0.marqueeKind = .ellipse }),
+            (String(localized: "Lasso"), "L", .lasso, { $0.lassoKind = .freehand }),
+            (String(localized: "Polygonal Lasso"), "L", .lasso, { $0.lassoKind = .polygonal }),
+            (String(localized: "Magic Wand"), "W", .wand, { $0.wandMode = .wand }),
+            (String(localized: "Object Selection"), "W", .wand, { $0.wandMode = .object }),
+            (String(localized: "Crop"), "C", .crop, nil),
+            (String(localized: "Brush"), "B", .brush, { $0.brushMode = .paint }),
+            (String(localized: "Eraser"), "E", .brush, { $0.brushMode = .erase }),
+            (String(localized: "Spot Healing Brush"), "J", .spotHealing, nil),
+            (String(localized: "Clone Stamp"), "S", .cloneStamp, nil),
+            (String(localized: "Liquify"), "R", .blur, { $0.blurMode = .liquify }),
+            (String(localized: "Blur"), "R", .blur, { $0.blurMode = .blur }),
+            (String(localized: "Smudge"), "R", .blur, { $0.blurMode = .smudge }),
+            (String(localized: "Gradient"), "G", .gradient, nil),
+            (String(localized: "Rectangle"), "U", .shape, { $0.shapeKind = .rectangle }),
+            (String(localized: "Ellipse"), "U", .shape, { $0.shapeKind = .ellipse }),
+            (String(localized: "Line"), "U", .shape, { $0.shapeKind = .line }),
+            (String(localized: "Type"), "T", .type, nil),
+            (String(localized: "Eyedropper"), "I", .eyedropper, nil),
+            (String(localized: "Hand"), "H", .hand, nil),
+            (String(localized: "Zoom"), "Z", .zoom, nil),
         ]
         return tools.map { name, key, tool, setup in
-            CommandPaletteEntry(id: "Tool › \(name)", shortcut: key, isEnabled: session.document != nil,
+            CommandPaletteEntry(id: String(localized: "Tool › \(name)"), shortcut: key, isEnabled: session.document != nil,
                                 perform: { [weak session] in
                                     guard let session else { return }
                                     session.selectTool(tool)

@@ -1,9 +1,11 @@
 import AppKit
 
-nonisolated enum ShapeKind: String, CaseIterable, Codable, Sendable {
+enum ShapeKind: String, CaseIterable, Codable, Sendable {
     case rectangle = "Rectangle"
     case ellipse = "Ellipse"
     case line = "Line"
+    /// The name shown in menus and panels, localized.
+    var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
     /// The shape filling `rect`. A rectangle's corners round by `cornerRadius`, at most half its shorter
     /// side (so a large radius makes a pill); ellipses ignore it. A line runs corner to corner and is stroked,
     /// not filled (see `linePath`).
@@ -54,11 +56,13 @@ nonisolated enum ShapeKind: String, CaseIterable, Codable, Sendable {
 }
 
 /// How a Line shape's stroke is broken up.
-nonisolated enum ShapeLineStyle: String, CaseIterable, Codable, Sendable {
+enum ShapeLineStyle: String, CaseIterable, Codable, Sendable {
     case solid = "Solid"
     case dotted = "Dotted"
     case dashed = "Dashed"
     case longDash = "Long Dash"
+    /// The name shown in menus and panels, localized.
+    var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
 
     /// Alternating dash and gap lengths, in multiples of the line's width, as they look with their caps on: a dot
     /// is exactly as long as the line is wide. Empty for a solid line.
@@ -82,9 +86,11 @@ nonisolated enum ShapeLineStyle: String, CaseIterable, Codable, Sendable {
 }
 
 /// How the ends of a Line shape, and of each of its dashes, are finished.
-nonisolated enum ShapeLineCap: String, CaseIterable, Codable, Sendable {
+enum ShapeLineCap: String, CaseIterable, Codable, Sendable {
     case square = "Square"
     case round = "Round"
+    /// The name shown in menus and panels, localized.
+    var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
     var cgLineCap: CGLineCap { self == .round ? .round : .square }
 
     /// How far past its two points a line of `width` reaches along each axis. A round cap reaches half the width
@@ -155,7 +161,7 @@ extension CGContext {
 }
 
 /// What a shape layer draws, kept so the shape can be drawn again at a new size.
-nonisolated struct LayerShapeStyle: Codable, Equatable, Sendable {
+struct LayerShapeStyle: Codable, Equatable, Sendable {
     var kind: ShapeKind
     var red: CGFloat
     var green: CGFloat
@@ -205,7 +211,7 @@ nonisolated struct LayerShapeStyle: Codable, Equatable, Sendable {
 /// A layer made with the Shape tool. Its pixels are an ordinary raster, so it clips, masks, blends and filters like
 /// any layer; `image` is the raster the shape drew. Once anything else changes those pixels (painting, a filter),
 /// the layer's image is no longer this one and the layer is plain pixels from then on.
-nonisolated struct LayerShape: Equatable, @unchecked Sendable {
+struct LayerShape: Equatable, @unchecked Sendable {
     var style: LayerShapeStyle
     let image: CGImage
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.style == rhs.style && lhs.image === rhs.image }

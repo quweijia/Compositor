@@ -1,22 +1,26 @@
 import AppKit
 
-nonisolated enum SpotHealingMode: String, CaseIterable, Sendable, Hashable {
+enum SpotHealingMode: String, CaseIterable, Sendable, Hashable {
     case contentAware = "Content-Aware"
     case createTexture = "Create Texture"
     case proximityMatch = "Proximity Match"
+    /// The name shown in menus and panels, localized.
+    var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
 }
 
 /// The Brush's tips. Each works as it is, with nothing to set: the Airbrush is the soft round brush, with Hardness to
 /// firm it up; the Pen lays smooth ink that tapers at its ends and with a pen's pressure; the Pencil lays graphite that
 /// catches on the paper's grain and builds up as it goes over itself.
-nonisolated enum BrushKind: String, CaseIterable, Sendable {
+enum BrushKind: String, CaseIterable, Sendable {
     case airbrush = "Airbrush"
     case pen = "Pen"
     case pencil = "Pencil"
     var symbol: String { self == .airbrush ? "aqi.medium" : self == .pen ? "scribble.variable" : "pencil" }
+    /// The name shown in menus and panels, localized.
+    var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
 }
 
-nonisolated struct BrushSettings: Sendable {
+struct BrushSettings: Sendable {
     var diameter: CGFloat = 40
     var hardness: CGFloat = 1
     var red: CGFloat = 0
@@ -78,13 +82,13 @@ struct BrushSegment {
     var dynamics: SIMD4<Float>
 }
 
-nonisolated struct BrushPatch: @unchecked Sendable {
+struct BrushPatch: @unchecked Sendable {
     let rect: CGRect
     let image: CGImage
 }
 
 /// Shared top-left raster drawing, including coverage without color conversion.
-nonisolated enum BrushRaster {
+enum BrushRaster {
     static func context(width: Int, height: Int, mask: Bool) throws -> CGContext {
         guard let result = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
             bytesPerRow: width * (mask ? 1 : 4),
@@ -1355,7 +1359,7 @@ final class BrushStroke {
 
 actor BrushCommit {
     static let shared = BrushCommit()
-    nonisolated struct Input: @unchecked Sendable {
+    struct Input: @unchecked Sendable {
         let width: Int, height: Int
         let source: CGImage?
         let patches: [BrushPatch]
@@ -1370,7 +1374,7 @@ actor BrushCommit {
         /// into `deepSource`'s 16-bit pixels, set up for the committed area.
         var deepPaint: ((CGContext) throws -> Void)?
     }
-    nonisolated struct Output: @unchecked Sendable {
+    struct Output: @unchecked Sendable {
         let asset: ImportedImage
         let pixelBounds: CGRect
     }

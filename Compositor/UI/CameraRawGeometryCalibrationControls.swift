@@ -11,7 +11,7 @@ struct CameraRawGeometryControls: View {
             Text("Upright").font(.subheadline)
             CompositorSegmentedPicker("Upright", selection: uprightBinding,
                                      options: CameraRawUprightMode.allCases) {
-                Text($0.rawValue)
+                Text($0.displayName)
             }
             .help("Off leaves the picture as it is. Guided straightens from lines you draw on the picture.")
             if raw.geometry.upright == .guided {
@@ -35,7 +35,7 @@ struct CameraRawGeometryControls: View {
                 }
             }
             Picker("Projection", selection: binding(\.projection)) {
-                ForEach(CameraRawProjection.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(CameraRawProjection.allCases, id: \.self) { Text($0.displayName).tag($0) }
             }
             .help("Perspective allows stronger keystone. Rectilinear keeps the warp gentler.")
             geometrySlider("Vertical", \.vertical, help: "Straightens vertical lines toward the center.")
@@ -64,18 +64,20 @@ struct CameraRawGeometryControls: View {
     private func geometrySlider(_ title: String, _ key: WritableKeyPath<CameraRawGeometrySettings, Double>,
                                 range: ClosedRange<Double> = CameraRawGeometrySettings.toneRange, help: String) -> some View {
         let value = raw.geometry[keyPath: key]
+        let name = String(localized: String.LocalizationValue(title))
+        let tip = String(localized: String.LocalizationValue(help))
         return HStack(spacing: 10) {
-            Text(title).frame(minWidth: CameraRawControls.labelWidth, alignment: .leading).help(help)
+            Text(name).frame(minWidth: CameraRawControls.labelWidth, alignment: .leading).help(tip)
                 .scrubbable(sensitivity: 1,
                             value: Binding(get: { raw.geometry[keyPath: key] },
                                            set: { newValue in update { $0.cameraRaw.geometry[keyPath: key] = newValue } }), range: range)
             CameraRawSlider(value: value, range: range, track: .plain, help: help,
                             onChange: { rawValue in update { $0.cameraRaw.geometry[keyPath: key] = rawValue.rounded() } },
                             onReset: { update { $0.cameraRaw.geometry[keyPath: key] = 0 } })
-            TextField(title, value: Binding(get: { raw.geometry[keyPath: key] },
+            TextField(name, value: Binding(get: { raw.geometry[keyPath: key] },
                                             set: { newValue in update { $0.cameraRaw.geometry[keyPath: key] = newValue } }),
                       format: .number.precision(.fractionLength(0)))
-                .frame(width: 56).textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).help(help)
+                .frame(width: 56).textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).help(tip)
                 .arrowSteps(value: { raw.geometry[keyPath: key] }, change: { stepped in
                     update { $0.cameraRaw.geometry[keyPath: key] = min(range.upperBound, max(range.lowerBound, stepped.rounded())) }
                 })
@@ -97,7 +99,7 @@ struct CameraRawCalibrationControls: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Picker("Process", selection: binding(\.process)) {
-                ForEach(CameraRawProcessVersion.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(CameraRawProcessVersion.allCases, id: \.self) { Text($0.displayName).tag($0) }
             }
             .help("Chooses how strongly the calibration sliders below are applied. Version 6 is the current default.")
             Text(raw.calibration.process.summary)
@@ -125,8 +127,10 @@ struct CameraRawCalibrationControls: View {
 
     private func calibrationSlider(_ title: String, _ key: WritableKeyPath<CameraRawCalibrationSettings, Double>, help: String) -> some View {
         let value = raw.calibration[keyPath: key]
+        let name = String(localized: String.LocalizationValue(title))
+        let tip = String(localized: String.LocalizationValue(help))
         return HStack(spacing: 10) {
-            Text(title).frame(minWidth: CameraRawControls.labelWidth, alignment: .leading).help(help)
+            Text(name).frame(minWidth: CameraRawControls.labelWidth, alignment: .leading).help(tip)
                 .scrubbable(sensitivity: 1,
                             value: Binding(get: { raw.calibration[keyPath: key] },
                                            set: { newValue in update { $0.cameraRaw.calibration[keyPath: key] = newValue } }),
@@ -134,10 +138,10 @@ struct CameraRawCalibrationControls: View {
             CameraRawSlider(value: value, range: CameraRawCalibrationSettings.toneRange, track: .plain, help: help,
                             onChange: { rawValue in update { $0.cameraRaw.calibration[keyPath: key] = rawValue.rounded() } },
                             onReset: { update { $0.cameraRaw.calibration[keyPath: key] = 0 } })
-            TextField(title, value: Binding(get: { raw.calibration[keyPath: key] },
+            TextField(name, value: Binding(get: { raw.calibration[keyPath: key] },
                                             set: { newValue in update { $0.cameraRaw.calibration[keyPath: key] = newValue } }),
                       format: .number.precision(.fractionLength(0)))
-                .frame(width: 56).textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).help(help)
+                .frame(width: 56).textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).help(tip)
                 .arrowSteps(value: { raw.calibration[keyPath: key] }, change: { stepped in
                     let range = CameraRawCalibrationSettings.toneRange
                     update { $0.cameraRaw.calibration[keyPath: key] = min(range.upperBound, max(range.lowerBound, stepped.rounded())) }

@@ -4,7 +4,7 @@ import CoreImage
 /// A document-space selection outline, clipped to the canvas. `nil` on the document
 /// means no selection; a selection whose path is empty is an explicit empty selection,
 /// which later edits must treat as "touch nothing", never as "touch everything".
-nonisolated struct DocumentSelection: Equatable, @unchecked Sendable {
+struct DocumentSelection: Equatable, @unchecked Sendable {
     let path: CGPath
     var antialiased = true
     /// How far the edge fades, in document pixels. 0 is a hard edge.
@@ -189,7 +189,7 @@ extension DocumentSelection {
 
 /// Selection coverage for one region of the document. Applied as a clip, soft edges
 /// blend partially; with no coverage (an empty selection) it clips everything away.
-nonisolated struct SelectionClip: @unchecked Sendable {
+struct SelectionClip: @unchecked Sendable {
     let rect: CGRect
     let coverage: CGImage?
 
@@ -206,12 +206,14 @@ nonisolated struct SelectionClip: @unchecked Sendable {
 
 /// The Magic tool's modes: Wand selects pixels of a similar color, Object traces the outline of
 /// whatever the click lands on. Tab switches between them, as with the Brush's Paint and Erase.
-nonisolated enum WandMode: String, CaseIterable, Sendable {
+enum WandMode: String, CaseIterable, Sendable {
     case wand = "Wand"
     case object = "Object"
+    /// The name shown in menus and panels, localized.
+    var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
 }
 
-nonisolated enum LassoKind: String, CaseIterable, Sendable {
+enum LassoKind: String, CaseIterable, Sendable {
     case freehand = "Freehand"
     case polygonal = "Polygonal"
     /// The Marquee's outlines; not offered in the Lasso's Freehand/Polygonal choice.
@@ -219,17 +221,28 @@ nonisolated enum LassoKind: String, CaseIterable, Sendable {
     case ellipse = "Ellipse"
     static let lassoChoices: [LassoKind] = [.freehand, .polygonal]
     static let marqueeChoices: [LassoKind] = [.rectangle, .ellipse]
+    /// The name shown in menus and panels, localized.
+    var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
 }
 
-nonisolated enum SelectionMode: String, CaseIterable, Sendable {
+enum SelectionMode: String, CaseIterable, Sendable {
     case replace = "New"
     case add = "Add"
     case subtract = "Subtract"
+    /// The name shown in menus and panels, localized. Distinct keys, so "New", "Add" and "Subtract" don't share the
+    /// other meanings of those words.
+    var displayName: String {
+        switch self {
+        case .replace: String(localized: "Selection Mode New")
+        case .add: String(localized: "Selection Mode Add")
+        case .subtract: String(localized: "Selection Mode Subtract")
+        }
+    }
 }
 
 /// The box a drag from `anchor` to `point` spans, in whole pixels. `square` evens the sides;
 /// `fromCenter` grows the box around the anchor. Shared by the Marquee and the Shape tool.
-nonisolated enum DragBox {
+enum DragBox {
     static func rect(from anchor: CGPoint, to point: CGPoint, square: Bool, fromCenter: Bool) -> CGRect {
         var dx = point.x.rounded() - anchor.x, dy = point.y.rounded() - anchor.y
         if square {
@@ -475,6 +488,8 @@ extension EditorSession {
 
     enum SelectionAmountOperation: String, CaseIterable {
         case expand = "Expand", contract = "Contract", feather = "Feather"
+        /// The name shown in menus and panels, localized.
+        var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
     }
 
     /// Menu commands ask for an amount; the tool header applies its input directly.

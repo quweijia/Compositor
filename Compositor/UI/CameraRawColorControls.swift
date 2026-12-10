@@ -14,13 +14,13 @@ struct CameraRawCurveControls: View {
         VStack(alignment: .leading, spacing: 8) {
             CompositorSegmentedPicker("Curve", selection: Binding(get: { edit?.cameraRawCurvePage ?? .parametric }, set: { session.filterEdit?.cameraRawCurvePage = $0 }),
                                      options: CameraRawCurvePage.allCases) {
-                Text($0.rawValue)
+                Text($0.displayName)
             }
             .help("Parametric lifts tonal regions. Point places anchors on the curve.")
             if edit?.cameraRawCurvePage == .point {
                 CompositorSegmentedPicker("Channel", selection: Binding(get: { edit?.cameraRawPointChannel ?? .rgb }, set: { session.filterEdit?.cameraRawPointChannel = $0 }),
                                          options: CameraRawPointChannel.allCases) {
-                    Text($0.rawValue)
+                    Text($0.displayName)
                 }
                 .help("RGB changes brightness. Red, green, and blue also shift the color.")
                 .onChange(of: edit?.cameraRawPointChannel) { _, _ in selected = nil; drag = nil }
@@ -120,17 +120,19 @@ struct CameraRawCurveControls: View {
     }
 
     private func slider(_ title: String, _ key: WritableKeyPath<CameraRawCurveSettings, Double>, _ range: ClosedRange<Double>, _ reset: Double, _ help: String) -> some View {
-        HStack {
-            Text(title).frame(width: 88, alignment: .leading).help(help)
+        let name = String(localized: String.LocalizationValue(title))
+        let tip = String(localized: String.LocalizationValue(help))
+        return HStack {
+            Text(name).frame(width: 88, alignment: .leading).help(tip)
                 .scrubbable(sensitivity: 1,
                             value: Binding(get: { raw.curve[keyPath: key] },
                                            set: { value in update { $0.curve[keyPath: key] = value } }), range: range)
             CameraRawSlider(value: raw.curve[keyPath: key], range: range, track: .plain, help: help,
                             onChange: { value in update { $0.curve[keyPath: key] = value } },
                             onReset: { update { $0.curve[keyPath: key] = reset } })
-            TextField(title, value: Binding(get: { raw.curve[keyPath: key] }, set: { value in update { $0.curve[keyPath: key] = value } }),
+            TextField(name, value: Binding(get: { raw.curve[keyPath: key] }, set: { value in update { $0.curve[keyPath: key] = value } }),
                       format: .number.precision(.fractionLength(0...0)))
-                .frame(width: 48).help(help)
+                .frame(width: 48).help(tip)
                 .arrowSteps(value: { raw.curve[keyPath: key] }, change: { stepped in
                     update { $0.curve[keyPath: key] = min(range.upperBound, max(range.lowerBound, stepped.rounded())) }
                 })
@@ -232,7 +234,7 @@ struct CameraRawCurveControls: View {
         Button(action: action) { Label("Targeted Adjustment", systemImage: "scope") }
             .buttonStyle(.bordered)
             .tint(armed ? Color.accentColor : Color.secondary)
-            .help(help)
+            .help(String(localized: String.LocalizationValue(help)))
     }
 
     private func update(_ change: (inout CameraRawSettings) -> Void) {
@@ -274,14 +276,14 @@ struct CameraRawMixerControls: View {
         VStack(alignment: .leading, spacing: 8) {
             CompositorSegmentedPicker("Mixer", selection: Binding(get: { edit?.cameraRawMixerPage ?? .hsl }, set: { session.filterEdit?.cameraRawMixerPage = $0 }),
                                      options: CameraRawMixerPage.allCases) {
-                Text($0.rawValue)
+                Text($0.displayName)
             }
             .help("HSL lists every color. Color edits one family. Point Color adjusts a color you pick.")
             switch edit?.cameraRawMixerPage ?? .hsl {
             case .hsl:
                 CompositorSegmentedPicker("Component", selection: Binding(get: { edit?.cameraRawMixerTab ?? .hue }, set: { session.filterEdit?.cameraRawMixerTab = $0 }),
                                          options: CameraRawMixerTab.allCases) {
-                    Text($0.rawValue)
+                    Text($0.displayName)
                 }
                 .help("Hue shifts the color, Saturation its strength, and Luminance its brightness.")
                 ForEach(0..<8, id: \.self) { index in familySlider(index) }
@@ -305,26 +307,33 @@ struct CameraRawMixerControls: View {
 
     private func colorSlider(_ title: String, _ key: WritableKeyPath<CameraRawMixerSettings, [Double]>, _ help: String) -> some View {
         let index = min(7, edit?.cameraRawMixerSwatch ?? 0)
+        let name = String(localized: String.LocalizationValue(title))
+        let tip = String(localized: String.LocalizationValue(help))
         return HStack {
-            Text(title).frame(width: 88, alignment: .leading).help(help)
+            Text(name).frame(width: 88, alignment: .leading).help(tip)
             CameraRawSlider(value: raw.mixer[keyPath: key][index], range: -100...100, track: familyTrack(index, key), help: help,
                             onChange: { value in update { $0.mixer[keyPath: key][index] = value } },
                             onReset: { update { $0.mixer[keyPath: key][index] = 0 } })
         }
     }
 
+    /// The color family's name shown in menus and panels, localized.
+    private func familyName(_ index: Int) -> String {
+        String(localized: String.LocalizationValue(CameraRawMixerSettings.names[index]))
+    }
+
     private func familySlider(_ index: Int) -> some View {
         let key = mixerKey
-        let help = "\((edit?.cameraRawMixerTab ?? .hue).rawValue) of \(CameraRawMixerSettings.names[index])."
+        let help = String(localized: "\((edit?.cameraRawMixerTab ?? .hue).displayName) of \(familyName(index)).")
         return HStack {
-            Text(CameraRawMixerSettings.names[index]).frame(width: 78, alignment: .leading).help(help)
+            Text(familyName(index)).frame(width: 78, alignment: .leading).help(help)
                 .scrubbable(sensitivity: 1,
                             value: Binding(get: { raw.mixer[keyPath: key][index] },
                                            set: { value in update { $0.mixer[keyPath: key][index] = value } }), range: -100...100)
             CameraRawSlider(value: raw.mixer[keyPath: key][index], range: -100...100, track: familyTrack(index, key), help: help,
                             onChange: { value in update { $0.mixer[keyPath: key][index] = value } },
                             onReset: { update { $0.mixer[keyPath: key][index] = 0 } })
-            TextField(CameraRawMixerSettings.names[index], value: Binding(get: { raw.mixer[keyPath: key][index] }, set: { value in update { $0.mixer[keyPath: key][index] = value } }),
+            TextField(familyName(index), value: Binding(get: { raw.mixer[keyPath: key][index] }, set: { value in update { $0.mixer[keyPath: key][index] = value } }),
                       format: .number.precision(.fractionLength(0...0)))
                 .frame(width: 48).help(help)
                 .arrowSteps(value: { raw.mixer[keyPath: key][index] }, change: { stepped in
@@ -403,8 +412,10 @@ struct CameraRawMixerControls: View {
     private func pointSlider(_ title: String, _ key: WritableKeyPath<CameraRawPointColor, Double>, help: String,
                              range: ClosedRange<Double> = -100...100, reset: Double = 0, track: CameraRawSliderTrack = .plain) -> some View {
         let index = edit?.cameraRawPointIndex ?? 0
+        let name = String(localized: String.LocalizationValue(title))
+        let tip = String(localized: String.LocalizationValue(help))
         return HStack {
-            Text(title).frame(width: 110, alignment: .leading).help(help)
+            Text(name).frame(width: 110, alignment: .leading).help(tip)
             CameraRawSlider(value: raw.mixer.points[index][keyPath: key], range: range, track: track, help: help,
                             onChange: { value in updatePoint { $0[keyPath: key] = value } },
                             onReset: { updatePoint { $0[keyPath: key] = reset } })
@@ -436,7 +447,7 @@ struct CameraRawGradingControls: View {
             // Five segments spelled out want 453 points and the docked panel has 374, so the
             // choice is a menu rather than a row that runs past the panel's edge.
             Picker("Grading", selection: Binding(get: { page }, set: { session.filterEdit?.cameraRawGradePage = $0 })) {
-                ForEach(CameraRawGradePage.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(CameraRawGradePage.allCases, id: \.self) { Text($0.displayName).tag($0) }
             }
             .pickerStyle(.menu)
             .labelsHidden()
@@ -449,7 +460,7 @@ struct CameraRawGradingControls: View {
                     wheel("Highlights", \.highlights)
                 }
             } else {
-                wheel(page.rawValue, pageKey)
+                wheel(page.displayName, pageKey)
             }
             slider("Blending", raw.grading.blending, 0...100, 50, "Controls how much the three tonal wheels overlap.") { value in
                 update { $0.grading.blending = value }
@@ -471,8 +482,9 @@ struct CameraRawGradingControls: View {
 
     private func wheel(_ title: String, _ key: WritableKeyPath<CameraRawGradingSettings, CameraRawGradeWheel>) -> some View {
         let wheel = raw.grading[keyPath: key]
+        let name = String(localized: String.LocalizationValue(title))
         return VStack(spacing: 4) {
-            Text(title).font(.caption).help("Drag inside the wheel. Angle sets hue, distance sets saturation.")
+            Text(name).font(.caption).help("Drag inside the wheel. Angle sets hue, distance sets saturation.")
             GradeWheel(hue: wheel.hue, saturation: wheel.saturation,
                        set: { hue, saturation in update { $0.grading[keyPath: key].hue = hue; $0.grading[keyPath: key].saturation = saturation } },
                        reset: { update { $0.grading[keyPath: key].hue = 0; $0.grading[keyPath: key].saturation = 0 } })
@@ -489,8 +501,10 @@ struct CameraRawGradingControls: View {
     }
 
     private func slider(_ title: String, _ value: Double, _ range: ClosedRange<Double>, _ reset: Double, _ help: String, set: @escaping (Double) -> Void) -> some View {
-        HStack {
-            Text(title).frame(width: 78, alignment: .leading).help(help)
+        let name = String(localized: String.LocalizationValue(title))
+        let tip = String(localized: String.LocalizationValue(help))
+        return HStack {
+            Text(name).frame(width: 78, alignment: .leading).help(tip)
             CameraRawSlider(value: value, range: range, track: .plain, help: help, onChange: set, onReset: { set(reset) })
         }
     }

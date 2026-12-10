@@ -1,7 +1,7 @@
 import Foundation
 import CoreGraphics
 
-nonisolated enum LayerBlendMode: String, Codable, CaseIterable, Sendable {
+enum LayerBlendMode: String, Codable, CaseIterable, Sendable {
     case normal = "Normal"
     case darken = "Darken", multiply = "Multiply", colorBurn = "Color Burn"
     case linearBurn = "Linear Burn"
@@ -22,6 +22,37 @@ nonisolated enum LayerBlendMode: String, Codable, CaseIterable, Sendable {
         [.difference, .exclusion, .subtract, .divide],
         [.hue, .saturation, .color, .luminosity]
     ]
+
+    /// What the blend-mode menu shows. Each key matches the case's raw value, so the menu title and the
+    /// underlying mode stay in step through the string catalog.
+    var displayName: String {
+        switch self {
+        case .normal: String(localized: "Normal")
+        case .darken: String(localized: "Darken")
+        case .multiply: String(localized: "Multiply")
+        case .colorBurn: String(localized: "Color Burn")
+        case .linearBurn: String(localized: "Linear Burn")
+        case .lighten: String(localized: "Lighten")
+        case .screen: String(localized: "Screen")
+        case .colorDodge: String(localized: "Color Dodge")
+        case .linearDodge: String(localized: "Linear Dodge (Add)")
+        case .overlay: String(localized: "Overlay")
+        case .softLight: String(localized: "Soft Light")
+        case .hardLight: String(localized: "Hard Light")
+        case .vividLight: String(localized: "Vivid Light")
+        case .linearLight: String(localized: "Linear Light")
+        case .pinLight: String(localized: "Pin Light")
+        case .hardMix: String(localized: "Hard Mix")
+        case .difference: String(localized: "Difference")
+        case .exclusion: String(localized: "Exclusion")
+        case .subtract: String(localized: "Subtract")
+        case .divide: String(localized: "Divide")
+        case .hue: String(localized: "Hue")
+        case .saturation: String(localized: "Saturation")
+        case .color: String(localized: "Color")
+        case .luminosity: String(localized: "Luminosity")
+        }
+    }
 
     /// What Core Graphics can draw directly. The rest are composited through Core Image or by hand,
     /// so this is only meaningful for the modes `SeparableBlend.needsSurface` leaves alone.

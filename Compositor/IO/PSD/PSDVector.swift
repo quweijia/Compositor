@@ -4,7 +4,7 @@ import Foundation
 /// Rasterizes Photoshop vector masks (`vmsk`/`vsms`) and maps fill rectangles/ellipses
 /// onto live shape layers, from Adobe’s 2019 Photoshop File Formats Specification
 /// (additional layer information: `vmsk`, `vogk`, `SoCo`, `vstk`).
-nonisolated enum PSDVector {
+enum PSDVector {
     struct Raster {
         var image: CGImage
         var bounds: CGRect
@@ -33,7 +33,7 @@ nonisolated enum PSDVector {
         let image = try EditorSession.shapeImage(style.kind, size: box.size, color: style.color, cornerRadius: style.cornerRadius)
         var notes: [String] = []
         if strokeEnabled {
-            notes.append("The Photoshop stroke isn’t supported on shape layers and was omitted.")
+            notes.append(String(localized: "The Photoshop stroke isn’t supported on shape layers and was omitted."))
         }
         notes.append(contentsOf: origin.notes)
         return Live(style: style, bounds: box, image: image, notes: notes)

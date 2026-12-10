@@ -8,7 +8,7 @@ import Foundation
 /// The engine dictionary inside `EngineData` supplies the font, size, color,
 /// tracking, leading and alignment. Anything this model cannot represent
 /// (vertical text, shear, uneven scale) stays a raster.
-nonisolated enum PSDText {
+enum PSDText {
     struct Source: Sendable {
         var style: LayerTextStyle
         var notes: [String]
@@ -20,15 +20,15 @@ nonisolated enum PSDText {
         var anchorIsFrame: Bool
     }
 
-    static let rasterizedNote = "Editable Photoshop text becomes pixels and can’t be retyped."
-    static let firstStyleNote = "Only the first text style was kept."
-    static let warpNote = "The Photoshop text warp was omitted."
-    static let fauxNote = "Faux bold or faux italic was omitted."
-    static let justifyNote = "Full justification was imported as left alignment."
+    static let rasterizedNote = String(localized: "Editable Photoshop text becomes pixels and can’t be retyped.")
+    static let firstStyleNote = String(localized: "Only the first text style was kept.")
+    static let warpNote = String(localized: "The Photoshop text warp was omitted.")
+    static let fauxNote = String(localized: "Faux bold or faux italic was omitted.")
+    static let justifyNote = String(localized: "Full justification was imported as left alignment.")
 
     static func missingFontNote(_ name: String) -> String? {
         guard NSFont(name: name, size: 12) == nil else { return nil }
-        return "The font “\(name)” isn’t installed, so the text was drawn with the system font."
+        return String(localized: "The font “\(name)” isn’t installed, so the text was drawn with the system font.")
     }
 
     /// An artboard folder's rectangle on the canvas, in pixels (its `artb` descriptor, or the older `artd`/`abdd`);
@@ -277,7 +277,7 @@ nonisolated enum PSDText {
     }
 }
 
-private nonisolated enum Engine {
+private enum Engine {
     case number(Double)
     case bool(Bool)
     case string(String)
@@ -328,7 +328,7 @@ private nonisolated func dictionary(in data: Data, at start: Int) -> Engine? {
     return .dict(items)
 }
 
-private nonisolated struct EngineCursor {
+private struct EngineCursor {
     let bytes: [UInt8]
     var index = 0
 
@@ -510,7 +510,7 @@ private nonisolated struct EngineCursor {
     }
 }
 
-nonisolated enum PSDDescriptorValue {
+enum PSDDescriptorValue {
     case text(String)
     case number(Double)
     case enumeration(String)
@@ -519,7 +519,7 @@ nonisolated enum PSDDescriptorValue {
     case list([PSDDescriptorValue])
 }
 
-nonisolated extension Dictionary where Key == String, Value == PSDDescriptorValue {
+extension Dictionary where Key == String, Value == PSDDescriptorValue {
     func string(_ key: String) -> String? {
         if case .text(let text) = self[key] { return text }
         return nil
@@ -545,7 +545,7 @@ nonisolated extension Dictionary where Key == String, Value == PSDDescriptorValu
 }
 
 /// Descriptor walker from the same specification (class and keys are length-prefixed, or 4 bytes when the length is 0).
-nonisolated struct PSDDescriptorReader {
+struct PSDDescriptorReader {
     let data: Data
     var offset = 0
     var remaining: Int { data.count - offset }

@@ -5,9 +5,11 @@ import Foundation
 /// Game textures pack four grayscale maps into one image's red, green, blue and alpha (metallic, ambient occlusion,
 /// detail and smoothness, say). Export As › Channel Pack writes one from layers, keeping a pixel's color where its
 /// alpha is 0, which an ordinary image throws away (it stores color multiplied by alpha) but a packed texture needs.
-nonisolated enum ChannelPack {
+enum ChannelPack {
     enum Channel: String, CaseIterable, Sendable {
         case red = "Red", green = "Green", blue = "Blue", alpha = "Alpha"
+        /// The name shown in menus and panels, localized.
+        var displayName: String { String(localized: String.LocalizationValue(rawValue)) }
         /// Layer names that pick a layer for this channel without being asked.
         var names: Set<String> {
             switch self {

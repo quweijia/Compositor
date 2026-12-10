@@ -3,6 +3,14 @@ import SwiftUI
 
 enum CompositorAppearance: String, CaseIterable {
     case auto = "Auto", dark = "Dark", light = "Light"
+    /// The name shown in menus and panels, localized. Distinct keys, so "Light" doesn't share Camera Raw's Light section.
+    var displayName: String {
+        switch self {
+        case .auto: String(localized: "Appearance Auto")
+        case .dark: String(localized: "Appearance Dark")
+        case .light: String(localized: "Appearance Light")
+        }
+    }
 
     static let defaultsKey = "compositorAppearance"
     static var saved: Self {
